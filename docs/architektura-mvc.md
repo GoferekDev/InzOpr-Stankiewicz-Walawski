@@ -35,8 +35,15 @@
 
 ## 4. Schemat bazy danych SQLite (`app.db`)
 * `klient(id, imie, nazwisko, telefon, email)`
+* `technik(id, login, password_hash)`
 * `formularz_zgloszenia(id, opis_problemu, data_zgloszenia, klient_id)`
 * `urzadzenie(id, typ_sprzetu, model)`
 * `kategoria_uslugi(id, nazwa)`
 * `zlecenie(id, numer, data_utworzenia, status, formularz_id, urzadzenie_id, kategoria_id)`
 * `anulowanie(id, powod, zlecenie_id)`
+
+## 5. Funkcje MVP 1.1 i przepływ danych
+1. **F05 - Uwierzytelnianie technika (`GET/POST /panel-technika`):**
+   * Kontroler `w05_tech()` dla żądania `POST` i zmiennej formularza `akcja` równej `login` wywołuje `weryfikuj_technika(login, hasło)`. Model `zlecenie.py` porównuje otrzymane dane do tych zawartych w bazie danych. Jeżeli są one poprawne, to kontroler ustawia ciasteczko "technik_zalogowany" na True. W przeciwnym wypadku zwraca błąd.
+   * Kontroler `w05_tech()` dla żądania `POST` i zmiennej formularza `akcja` równej `wyloguj` usuwa wartość ciasteczka `technik_zalogowany` i przekierowywuje do `zlecenia.w01_index`
+   * Kontroler `w05_tech()` dla żądania `POST` sprawdza czy istnieje ciasteczko `technik_zalogowany`, jeżeli nie to renderuje widok `w05_tech.html` z argumentem `wymagane_logowanie` równym True. Widok `w05_tech.html` w zależności od wartości argumentu `wymagane_logowanie` renderuje albo panel logowania, albo zawartość panelu technika
