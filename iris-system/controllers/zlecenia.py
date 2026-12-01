@@ -47,6 +47,9 @@ def w04_status(numer):
         ok, error_msg = anuluj_zlecenie(numer)
         if ok:
             return redirect(url_for("zlecenia.w04_status", numer=numer))
+        zlecenie = pobierz_szczegoly_zlecenia(numer)
+        if not zlecenie:
+            return render_template("w01_index.html", error=error_msg)
         return render_template("w04_status.html", zlecenie=zlecenie, error=error_msg)
 
     return render_template("w04_status.html", zlecenie=zlecenie)
