@@ -21,7 +21,7 @@ Notatka: Przypadek brzegowy może powodować problemy, ponieważ jeżeli technik
 - Użytkownik: Jako technik chcę znaleźć zlecenie przy pomocy paska wyszukiwania, aby szybciej móc wykonać swoją pracę.
 - W zakresie: Pasek wyszukiwania na górze listy zleceń. Zlecenia wyświetlane przez listę są sortowane na podstawie tego jak zbliżone są do wyszukiwanej frazy.
 - Poza zakresem: Zaawansowane algorytmy wyszukiwania. Dodatkowe sposoby sortowania.
-- Powiązanie z architekturą: [ekran, dane lub moduł]Widok w05_tech.html, model zlecenie.py, kontroler zlecenia.py.
+- Powiązanie z architekturą: Widok w05_tech.html, model zlecenie.py, kontroler zlecenia.py.
 - Zależność od drugiej funkcji: Potrzebuje listy zleceń z F06.
 
 | Kryterium | Stan początkowy | Działanie | Oczekiwany wynik |
