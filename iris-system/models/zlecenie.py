@@ -1,4 +1,5 @@
 import random
+import sqlite3
 import string
 from werkzeug.security import check_password_hash
 from db import get_db
@@ -95,22 +96,48 @@ def utworz_zlecenie(dane):
     return True, numer_zlecenia, None
 
 
+def _komunikat_kolizji_anulowania(status):
+    if status == "CANCELLED":
+        return "Zlecenie zostało już wcześniej anulowane."
+    if status == "DELIVERED":
+        return "Nie można anulować zlecenia. Sprzęt został już dostarczony do serwisu."
+    return f"Nie można anulować zlecenia o aktualnym statusie: {status}."
+
+
 def anuluj_zlecenie(numer, powod="Anulowane przez klienta online"):
     zlecenie = pobierz_zlecenie_po_numerze(numer)
     if not zlecenie:
         return False, "Nie znaleziono zlecenia."
 
     if zlecenie["status"] != "NEW":
-        return False, "Nie można anulować zlecenia. Sprzęt został już dostarczony do serwisu."
+        return False, _komunikat_kolizji_anulowania(zlecenie["status"])
 
     db = get_db()
     cursor = db.cursor()
-    cursor.execute("UPDATE zlecenie SET status = 'CANCELLED' WHERE numer = ?", (numer,))
-    cursor.execute(
-        "INSERT INTO anulowanie (powod, zlecenie_id) VALUES (?, ?)",
-        (powod, zlecenie["id"]),
-    )
-    db.commit()
+    try:
+        cursor.execute(
+            "UPDATE zlecenie SET status = 'CANCELLED' WHERE numer = ? AND status = 'NEW'",
+            (numer,),
+        )
+        if cursor.rowcount == 0:
+            db.rollback()
+            aktualne = pobierz_zlecenie_po_numerze(numer)
+            if not aktualne:
+                return False, "Nie znaleziono zlecenia."
+            return False, _komunikat_kolizji_anulowania(aktualne["status"])
+
+        cursor.execute(
+            "INSERT INTO anulowanie (powod, zlecenie_id) VALUES (?, ?)",
+            (powod, zlecenie["id"]),
+        )
+        db.commit()
+    except sqlite3.IntegrityError:
+        db.rollback()
+        aktualne = pobierz_zlecenie_po_numerze(numer)
+        if aktualne and aktualne["status"] != "NEW":
+            return False, _komunikat_kolizji_anulowania(aktualne["status"])
+        return False, "Nie można anulować zlecenia z powodu kolizji zapisu."
+
     return True, None
 
 

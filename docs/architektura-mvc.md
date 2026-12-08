@@ -29,7 +29,8 @@
    * W przypadku istnienia rekordu następuje przekierowanie do `w04_status()`, który pobiera pełne dane złączeniem `JOIN` (`pobierz_szczegoly_zlecenia(numer)`) i renderuje `w04_status.html`.
 3. **F03 – Anulowanie zlecenia przez klienta (`POST /status/<numer>`):**
    * Kontroler `w04_status()` wywołuje `anuluj_zlecenie(numer)`.
-   * Model weryfikuje, czy aktualny status to `NEW` – jeśli tak, zmienia go na `CANCELLED` i zapisuje wpis w tabeli `anulowanie`; w przeciwnym razie zwraca komunikat błędu.
+   * Model weryfikuje istnienie zlecenia i status `NEW`, wykonując atomową aktualizację warunkową (`UPDATE zlecenie SET status = 'CANCELLED' WHERE numer = ? AND status = 'NEW'`) oraz zapis wpisu w tabeli `anulowanie` w ramach jednej transakcji (z wycofaniem w razie kolizji lub naruszenia `UNIQUE`).
+   * W przypadku kolizji (np. status `DELIVERED` lub `CANCELLED`) model zwraca rozróżniony komunikat błędu bez modyfikacji bazy, a kontroler `w04_status()` ponownie pobiera aktualne szczegóły zlecenia (`pobierz_szczegoly_zlecenia(numer)`) i renderuje `w04_status.html` z bieżącym statusem oraz komunikatem błędu.
 4. **F04 – Przyjęcie sprzętu przez technika (`GET/POST /panel-technika`):**
    * Kontroler `w05_tech()` dla żądania `POST` wywołuje `przyjmij_sprzet(numer)` (zmiana `NEW` -> `DELIVERED`), a następnie pobiera listę zleceń przez `pobierz_wszystkie_zlecenia()` i przekazuje ją do `w05_tech.html`.
 
