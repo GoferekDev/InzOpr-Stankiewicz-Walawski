@@ -31,11 +31,11 @@ płatność rozliczona.
 - Anulowanie zlecenia (MVP)
 - Ustawianie kosztu zlecenia
 - Akceptowanie/Odrzucanie kosztorysu
-- Płatność
 
 ### Poza zakresem
 - Rozliczenia podatkowe
 - Zamawianie brakujących części
+- Płatność
 
 ### Organizacja współpracy
 
