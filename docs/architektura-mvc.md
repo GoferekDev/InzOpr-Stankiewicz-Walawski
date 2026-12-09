@@ -1,4 +1,4 @@
-# Architektura MVC – Iris Solutions (MVP 1.0)
+# Architektura MVC – Iris Solutions
 
 ## 1. Cel i stos technologiczny
 * **Cel systemu:** Internetowa aplikacja do obsługi zleceń serwisowych dla małych przedsiębiorstw usługowych (zgłaszanie usterek, sprawdzanie statusu, anulowanie zlecenia przez klienta oraz przyjmowanie sprzętu przez technika).
@@ -18,7 +18,7 @@
 | **Widok (V)** | `iris-system/templates/w04_status.html` | Podgląd szczegółów i statusu zlecenia oraz przycisk anulowania (aktywny wyłącznie dla statusu `NEW`). |
 | **Widok (V)** | `iris-system/templates/w05_tech.html` | Panel technika umożliwiający przyjęcie sprzętu (`DELIVERED`) oraz podgląd tabeli wszystkich zleceń. |
 
-## 3. Funkcje MVP 1.0 i przepływ danych
+## 3. Funkcje i przepływ danych
 
 1. **F01 – Zgłoszenie nowego zlecenia (`GET/POST /zgloszenie` -> `GET /sukces/<numer>`):**
    * Kontroler `w02_form()` przekazuje dane z formularza do `utworz_zlecenie(dane)` w modelu.
@@ -33,6 +33,10 @@
    * W przypadku kolizji (np. status `DELIVERED` lub `CANCELLED`) model zwraca rozróżniony komunikat błędu bez modyfikacji bazy, a kontroler `w04_status()` ponownie pobiera aktualne szczegóły zlecenia (`pobierz_szczegoly_zlecenia(numer)`) i renderuje `w04_status.html` z bieżącym statusem oraz komunikatem błędu.
 4. **F04 – Przyjęcie sprzętu przez technika (`GET/POST /panel-technika`):**
    * Kontroler `w05_tech()` dla żądania `POST` wywołuje `przyjmij_sprzet(numer)` (zmiana `NEW` -> `DELIVERED`), a następnie pobiera listę zleceń przez `pobierz_wszystkie_zlecenia()` i przekazuje ją do `w05_tech.html`.
+5. **F05 - Uwierzytelnianie technika (`GET/POST /panel-technika`):**
+   * Kontroler `w05_tech()` dla żądania `POST` i zmiennej formularza `akcja` równej `login` wywołuje `weryfikuj_technika(login, hasło)`. Model `zlecenie.py` porównuje otrzymane dane do tych zawartych w bazie danych. Jeżeli są one poprawne, to kontroler ustawia ciasteczko "technik_zalogowany" na True. W przeciwnym wypadku zwraca błąd.
+   * Kontroler `w05_tech()` dla żądania `POST` i zmiennej formularza `akcja` równej `wyloguj` usuwa wartość ciasteczka `technik_zalogowany` i przekierowywuje do `zlecenia.w01_index`
+   * Kontroler `w05_tech()` dla żądania `POST` sprawdza czy istnieje ciasteczko `technik_zalogowany`, jeżeli nie to renderuje widok `w05_tech.html` z argumentem `wymagane_logowanie` równym True. Widok `w05_tech.html` w zależności od wartości argumentu `wymagane_logowanie` renderuje albo panel logowania, albo zawartość panelu technika
 
 ## 4. Schemat bazy danych SQLite (`app.db`)
 * `klient(id, imie, nazwisko, telefon, email)`
@@ -42,9 +46,3 @@
 * `kategoria_uslugi(id, nazwa)`
 * `zlecenie(id, numer, data_utworzenia, status, formularz_id, urzadzenie_id, kategoria_id)`
 * `anulowanie(id, powod, zlecenie_id)`
-
-## 5. Funkcje MVP 1.1 i przepływ danych
-1. **F05 - Uwierzytelnianie technika (`GET/POST /panel-technika`):**
-   * Kontroler `w05_tech()` dla żądania `POST` i zmiennej formularza `akcja` równej `login` wywołuje `weryfikuj_technika(login, hasło)`. Model `zlecenie.py` porównuje otrzymane dane do tych zawartych w bazie danych. Jeżeli są one poprawne, to kontroler ustawia ciasteczko "technik_zalogowany" na True. W przeciwnym wypadku zwraca błąd.
-   * Kontroler `w05_tech()` dla żądania `POST` i zmiennej formularza `akcja` równej `wyloguj` usuwa wartość ciasteczka `technik_zalogowany` i przekierowywuje do `zlecenia.w01_index`
-   * Kontroler `w05_tech()` dla żądania `POST` sprawdza czy istnieje ciasteczko `technik_zalogowany`, jeżeli nie to renderuje widok `w05_tech.html` z argumentem `wymagane_logowanie` równym True. Widok `w05_tech.html` w zależności od wartości argumentu `wymagane_logowanie` renderuje albo panel logowania, albo zawartość panelu technika
