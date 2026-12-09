@@ -2,7 +2,7 @@
 
 ## Informacje Wstępne
 - Przeczytaj plik "docs\architektura-mvc.md". Zawiera on informacje o architekturze sytemu.
-- Przeczytaj plik "Dokumentacjav1.2.docx". Znajduje się w nim teoretyczny opis projektu.
+- Przeczytaj plik "docs\Dokumentacjav1.2.docx". Znajduje się w nim teoretyczny opis projektu.
 - Przeczytaj plik "README.md" znajdują się w nim instrukcje potrzebne do uruchomienia projektu.
 - Przeczytaj plik "docs\przeplywy.md"
 
